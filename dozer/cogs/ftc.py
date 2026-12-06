@@ -122,7 +122,7 @@ class FTCEventsClient:
     def add_schedule_to_embed(embed: discord.Embed, schedule: list, team_num: int, szn: int, ecode: str,
                               videos: dict = None):
         """Adds a schedule to an embed conditioned on a team number.
-        videos optionally maps (tournamentLevel, series, matchNumber) to a match video URL."""
+        videos optionally maps (tournamentLevel, series, matchNumber) to the FTCVideos page of a match."""
         for m in schedule:
             played = m['scoreRedFinal'] is not None
             red_alliance = []
@@ -251,13 +251,13 @@ class FTCVideosClient:
             return None
 
     async def event_videos(self, szn: int, ecode: str) -> dict:
-        """Maps (tournamentLevel, series, matchNumber) to the video URL of each match of an event that has one."""
+        """Maps (tournamentLevel, series, matchNumber) to the FTCVideos page of each match that has a video."""
         data = await self.reqjson("event", season=str(szn), event=ecode)
         videos = {}
         try:
             for m in data['matches']:
-                url = m['video']['url']
-                if url.startswith("https://"):
+                url = str(m.get('pageUrl') or '')
+                if m['video'] and url.startswith("https://"):
                     videos[(m['level'], m['series'], m['number'])] = url
         except (KeyError, TypeError, AttributeError):
             pass
