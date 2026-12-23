@@ -216,7 +216,7 @@ class Moderation(Cog):
             # await PunishmentTimerRecords.delete(id=r.id)
             self.bot.loop.create_task(
                 self.punishment_timer(seconds, target, PunishmentTimerRecords.type_map[punishment_type], reason, actor,
-                                      orig_channel, timer_id=r.id))
+                                      orig_channel, global_modlog=not r.self_inflicted, timer_id=r.id))
             logger.info(
                 f"Restarted {PunishmentTimerRecords.type_map[punishment_type].__name__} of {target} in {guild}")
 
@@ -270,15 +270,18 @@ class Moderation(Cog):
         user = await punishment.get_by(member_id=target.id)
         try:
             if len(user) != 0:
-                await self.mod_log(actor=actor,
-                                   action="un" + punishment.past_participle,
-                                   target=target,
-                                   reason=reason,
-                                   orig_channel=orig_channel,
-                                   embed_color=discord.Color.green(),
-                                   global_modlog=global_modlog)
                 self.punishment_timer_tasks.remove(asyncio.current_task())
-                self.bot.loop.create_task(coro=punishment.finished_callback(self, target))
+                await punishment.finished_callback(self, target)
+                try:
+                    await self.mod_log(actor=actor,
+                                       action="un" + punishment.past_participle,
+                                       target=target,
+                                       reason=reason,
+                                       orig_channel=orig_channel,
+                                       embed_color=discord.Color.green(),
+                                       global_modlog=global_modlog)
+                except Exception:
+                    logger.exception(f"Failed to log expired {punishment.__name__} for {target}")
             else:
                 logger.warning(f"User {target} was not found in the {punishment.__name__} database, skipping un-punishment")
 
