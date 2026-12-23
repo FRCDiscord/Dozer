@@ -769,7 +769,7 @@ class Moderation(Cog):
             seconds = self.hm_to_seconds(reason)
             reason = self.hm_regex.sub("", reason) or "No reason provided"
             if await self._deafen(member_mentions, reason, seconds=seconds, self_inflicted=False, actor=ctx.author,
-                                  orig_channel=orig_channel):
+                                  orig_channel=ctx.channel):
                 await self.mod_log(actor=ctx.author, action="deafened", target=member_mentions, reason=reason,
                                    orig_channel=orig_channel,
                                    embed_color=discord.Color.red(), duration=datetime.timedelta(seconds=seconds))
@@ -796,7 +796,7 @@ class Moderation(Cog):
             if seconds < 300:
                 raise BadArgument("You must self deafen yourself for at least 5 minutes!")
             if await self._deafen(ctx.author, reason, seconds=seconds, self_inflicted=True, actor=ctx.author,
-                                  orig_channel=orig_channel):
+                                  orig_channel=ctx.channel):
                 await self.mod_log(ctx.author, "deafened", ctx.author, reason, orig_channel, discord.Color.red(),
                                    global_modlog=False,
                                    duration=datetime.timedelta(seconds=seconds))
