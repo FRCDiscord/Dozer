@@ -151,7 +151,8 @@ class Moderation(Cog):
         logger.debug(f"Applying overrides to {member} ({member.id})")
         overwrite_count = 0
         guild = await self.bot.fetch_guild(member.guild.id)
-        channels = await guild.fetch_channels()
+        # channels = await guild.fetch_channels()
+        channels = guild.channels  # TODO: Swap this back once discord.py supports channel type 20 (server hub) properly
         # For some reason guild.me is returning None only sometimes, so this is a workaround to get perm_overrides working
         me = await guild.fetch_member(self.bot.user.id)
         for channel in channels:
